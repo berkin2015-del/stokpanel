@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gel-Al POS">
+<title>Gel-Al POS - Restoran Satış &amp; Stok</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <div class="app-title">🍱 Gel-Al POS</div>
+      <div class="app-subtitle">Pickup-only restoran &bull; Anlık ciro, stok ve satış</div>
+    </div>
+    <div style="font-size:0.8rem;color:var(--muted);" id="user-info">Çevrimdışı modda</div>
+  </header>
+
+  <nav class="nav">
+    <button class="btn btn-primary active" id="nav-dashboard">Pano</button>
+    <button class="btn btn-ghost" id="nav-sales">Satış Yap</button>
+    <button class="btn btn-ghost" id="nav-stock">Stok Girişi</button>
+    <button class="btn btn-ghost" id="nav-products">Ürünler</button>
+    <button class="btn btn-ghost" id="nav-delivery">Entegrasyon</button>
+    <button class="btn btn-ghost" id="nav-settings">Ayarlar</button>
+  </nav>
+
+  <!-- KPI -->
+  <div class="card">
+    <div class="kpi-grid">
+      <div class="kpi"><div class="label">Anlık Ciro (Gün)</div><div class="value green" id="kpi-revenue">0,00&nbsp;TL</div><div class="sub">Bugün</div></div>
+      <div class="kpi"><div class="label">Satış Adedi</div><div class="value blue" id="kpi-sales">0</div><div class="sub">Bugün</div></div>
+      <div class="kpi"><div class="label">Toplam Ürün</div><div class="value" id="kpi-products">0</div><div class="sub">Katalog</div></div>
+      <div class="kpi"><div class="label">Düşük / Bitmiş Stok</div><div class="value green" id="kpi-low-stock">0</div><div class="sub">Uyarı</div></div>
+    </div>
+  </div>
+
+  <!-- Sections -->
+  <section id="section-dashboard" class="card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;">
+      <div style="flex:1;min-width:260px;">
+        <h3 style="margin-bottom:10px;font-size:1rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;">Satılan Ürünler (Bugün)</h3>
+        <div id="sold-list" style="display:grid;gap:8px;"></div>
+      </div>
+      <div style="flex:1;min-width:260px;">
+        <h3 style="margin-bottom:10px;font-size:1rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;">Son Satışlar</h3>
+        <div class="table-wrap" id="recent-sales-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="section-sales" class="card hidden">
+    <h3 style="margin-bottom:12px;font-size:1rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;">Yeni Satış</h3>
+    <div class="row">
+      <div>
+        <label>Ürün</label>
+        <select id="sale-product-select"></select>
+      </div>
+      <div>
+        <label>Adet</label>
+        <input type="number" id="sale-qty" value="1" min="1">
+      </div>
+    </div>
+    <button class="btn btn-primary btn-full" id="sale-btn">Satışı Tamamla (Stoktan Düş)</button>
+    <div class="card" style="margin-top:14px;">
+      <div style="display:flex;justify-content:space-between;font-size:1.1rem;font-weight:700;">
+        <span>Toplam</span><span id="sale-total">0,00&nbsp;TL</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="section-stock" class="card hidden">
+    <h3 style="margin-bottom:12px;font-size:1rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;">Stok Gir / Güncelle</h3>
+    <div class="row">
+      <div>
+        <label>Ürün</label>
+        <select id="stock-product-select"></select>
+      </div>
+      <div>
+        <label>Miktar</label>
+        <input type="number" id="stock-amount" min="0" placeholder="0">
+      </div>
+    </div>
+    <button class="btn btn-primary btn-full" id="stock-btn">Stok Ayarla (PIN gerekli)</button>
+    <div style="margin-top:14px;">
+      <h4 style="font-size:0.9rem;color:var(--muted);margin-bottom:8px;">Stok Tablosu</h4>
+      <div class="table-wrap"><table><thead><tr><th>Ürün</th><th>Fiyat</th><th>Stok</th><th>İşlem</th><th></th></tr></thead><tbody id="stock-table-body"></tbody></table></div>
+    </div>
+  </section>
+
+  <section id="section-products" class="card hidden">
+    <h3 style="margin-bottom:12px;font-size:1rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;">Ürün Katalogu</h3>
+    <div class="row">
+      <div>
+        <label>Ürün Adı</label>
+        <input type="text" id="product-name" placeholder="Örn. Lahmacun">
+      </div>
+      <div>
+        <label>Fiyat (TRY)</label>
+        <input type="number" id="product-price" min="0" step="0.01" placeholder="0,00">
+      </div>
+    </div>
+    <div class="form-group" style="grid-column:1/-1;">
+      <label>Başlangıç Stok</label>
+      <input type="number" id="product-stock" min="0" value="0">
+    </div>
+    <button class="btn btn-primary btn-full" id="product-add-btn">Ürün Ekle (PIN gerekli)</button>
+    <div style="margin-top:14px;">
+      <h4 style="font-size:0.9rem;color:var(--muted);margin-bottom:8px;">Ürün Listesi</h4>
+      <div class="table-wrap"><table><thead><tr><th>Ürün</th><th>Fiyat</th><th>Stok</th><th>İşlem</th></tr></thead><tbody id="product-table-body"></tbody></table></div>
+    </div>
+  </section>
+
+  <section id="section-delivery" class="card hidden">
+    <h3 style="margin-bottom:12px;font-size:1rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;">Yemek Platformu Entegrasyonu</h3>
+    <p style="color:var(--muted);font-size:0.85rem;margin-bottom:14px;">Açmak için PIN gerekli. Aktif platformdan gelen webhook JSON'ı yapıştırıp işletebilirsiniz.</p>
+    <div id="delivery-grid" class="integration-grid"></div>
+    <div style="margin-top:16px;">
+      <label style="font-size:0.85rem;color:var(--muted);">Webhook JSON (örnek: {"platform":"trendyol","orderId":"123","items":[{"productId":"abc","qty":2}]})</label>
+      <textarea id="webhook-payload" style="width:100%;background:#0b1220;border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px;font-family:monospace;font-size:0.8rem;margin-top:6px;" rows="4"></textarea>
+      <button class="btn btn-primary btn-full" style="margin-top:10px;" id="webhook-btn">Webhook'u İşle</button>
+    </div>
+    <div id="webhook-result" style="margin-top:10px;font-size:0.8rem;color:var(--muted);"></div>
+  </section>
+
+  <section id="section-settings" class="card hidden">
+    <h3 style="margin-bottom:12px;font-size:1rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;">Ayarlar</h3>
+    <div class="form-group">
+      <label>Yönetici PIN (4+ hane)</label>
+      <div class="row">
+        <div><input type="password" id="settings-pin" placeholder="Yeni PIN"></div>
+        <div><input type="password" id="settings-pin-confirm" placeholder="PIN tekrar"></div>
+      </div>
+      <button class="btn btn-primary btn-full" id="settings-save-pin">PIN Kaydet</button>
+    </div>
+    <div style="margin-top:18px;border-top:1px solid var(--border);padding-top:12px;">
+      <button class="btn btn-ghost btn-full" id="settings-export">Yedekle (JSON indir)</button>
+      <div style="margin-top:8px;">
+        <label style="font-size:0.85rem;color:var(--muted);display:block;margin-bottom:6px;">Yedekten Geri Yükle (JSON)</label>
+        <input type="file" id="settings-import-file" accept=".json">
+      </div>
+      <button class="btn btn-danger btn-full" id="settings-clear-data" style="margin-top:10px;">Tüm Verileri Sil</button>
+    </div>
+  </section>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <h2 id="modal-title">İşlem</h2>
+    <div id="modal-body"></div>
+    <div id="modal-actions"></div>
+  </div>
+</div>
+
+<!-- PIN modal -->
+<div id="pin-modal" style="position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:2100;padding:24px;">
+  <div class="modal" style="max-width:340px;">
+    <h2 style="margin-bottom:12px;">Yönetici PIN</h2>
+    <div class="form-group">
+      <label>PIN girin</label>
+      <input type="password" id="pin-input" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:10px;background:#0b1220;color:var(--text);">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="pin-cancel">İptal</button>
+      <button class="btn btn-primary" id="pin-submit">Tamam</button>
+    </div>
+  </div>
+</div>
+
+<script src="app-core.js"></script>
+<script src="app-ui.js"></script>
+<script src="app-biz.js"></script>
+<script src="app-delivery.js"></script>
+<script src="app-init.js"></script>
+</body>
+</html>

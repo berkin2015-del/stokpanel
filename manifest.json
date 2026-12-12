@@ -1,0 +1,24 @@
+{
+  "name": "Gel-Al POS - Restoran Satış ve Stok",
+  "short_name": "Gel-Al POS",
+  "description": "Pickup-only restoran için anlık ciro, stok ve satış takibi. Trendyol Yemek, Migros Yemek, Getir Yemek ve Uber Eats entegrasyonu.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#0f172a",
+  "id": "/",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Crect width='1024' height='1024' fill='%230f172a'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-size='700' font-family='sans-serif' fill='%23fff'%3E%E2%96%A2%3C/text%3E%3C/svg%3E",
+      "sizes": "1024x1024",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' fill='%230f172a'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-size='130' font-family='sans-serif' fill='%23fff'%3E%E2%96%A2%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}
